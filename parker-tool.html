@@ -60,6 +60,17 @@ details p{margin:10px 0 0;color:#475569}
 .hero-grid.has-img{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;align-items:center}
 .hero-fig{margin:26px 0 0}.hero-fig img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:16px;box-shadow:0 24px 48px rgba(0,0,0,.35)}
 @media (max-width:980px){.hero-grid.has-img{grid-template-columns:1fr;gap:8px}.hero-fig img{aspect-ratio:16/9}}
+.gal{display:grid;gap:16px;margin-top:32px}
+.gal figure{margin:0;background:#fff;border:1px solid #E2E8F0;border-radius:14px;overflow:hidden}
+.gal img{display:block;width:100%;height:auto}
+.gal figcaption{padding:12px 16px;font-size:14px;color:#475569}
+.g-fit img{aspect-ratio:4/3;object-fit:cover}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-top:32px}
+.flow .fstep{flex:1 1 150px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:16px}
+.flow .fstep b{display:block;font-size:15px}.flow .fstep span{font-size:14px;color:#475569}
+.case{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:start}
+@media (max-width:860px){.case{grid-template-columns:1fr}}
+.tag{display:inline-block;margin:0 6px 6px 0;padding:4px 10px;border-radius:999px;background:#E0F2FE;color:#075985;font-size:12px;font-weight:600}
 .crumbs{font-size:14px;color:#9FB0C8}.crumbs a{color:#C9D3E2;text-decoration:none}.crumbs a:hover{color:#22B5EC}
 .sec{padding-top:88px;padding-bottom:88px}
 .related a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;border:1px solid #E2E8F0;border-radius:12px;text-decoration:none;color:#0F172A;font-weight:600;background:#fff}
@@ -82,7 +93,7 @@ details p{margin:10px 0 0;color:#475569}
       <span style="font-weight:700;font-size:23px;letter-spacing:.2px">Parker Solutions</span>
     </a>
     <nav aria-label="Main" style="display:flex;align-items:center;gap:28px">
-      <div class="navlinks" style="display:flex;gap:24px;align-items:center"><a class="nl" href="/#services">Services</a><a class="nl" href="/parker-tool" aria-current=page>Parker Tool</a><a class="nl" href="/ai-setup">AI</a><a class="nl" href="/#how">How it works</a><a class="nl" href="/#about">About</a><a class="nl" href="/#faq">FAQ</a></div>
+      <div class="navlinks" style="display:flex;gap:24px;align-items:center"><a class="nl" href="/#services">Services</a><a class="nl" href="/parker-tool" aria-current=page>Parker Tool</a><a class="nl" href="/ai-setup">AI</a><a class="nl" href="/work">Work</a><a class="nl" href="/#about">About</a><a class="nl" href="/#faq">FAQ</a></div>
       <button type="button" class="hdr-cta btn btn-p" style="min-height:44px;padding:10px 18px;font-size:15px" onclick="try{window.leadConnector.chatWidget.openWidget()}catch(e){var b=document.querySelector('chat-widget, #lc_text-widget, .lc_text-widget');if(b&&b.click)b.click();}">Get a free audit</button>
       <button type="button" class="menu-btn" aria-label="Menu" aria-expanded="false" data-action="toggle-menu" style="width:46px;height:46px;align-items:center;justify-content:center;border:1.5px solid #3A5277;border-radius:10px;background:transparent;color:#fff;cursor:pointer;padding:0">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -91,7 +102,7 @@ details p{margin:10px 0 0;color:#475569}
   </header>
   <div id="mobile-menu" hidden>
     <nav aria-label="Mobile" class="pad" style="padding:4px 40px 20px;display:flex;flex-direction:column;border-top:1px solid #1E3558">
-      <a class="nl" href="/" style="padding:14px 0;font-size:17px;border-bottom:1px solid #1E3558">Home</a><a class="nl" href="/#services" style="padding:14px 0;font-size:17px;border-bottom:1px solid #1E3558">Services</a><a class="nl" href="/parker-tool" style="padding:14px 0;font-size:17px;border-bottom:1px solid #1E3558">Parker Tool</a><a class="nl" href="/ai-setup" style="padding:14px 0;font-size:17px;border-bottom:1px solid #1E3558">AI</a><a class="nl" href="/#how" style="padding:14px 0;font-size:17px;border-bottom:1px solid #1E3558">How it works</a><a class="nl" href="/#about" style="padding:14px 0;font-size:17px;border-bottom:1px solid #1E3558">About</a><a class="nl" href="/#faq" style="padding:14px 0;font-size:17px;border-bottom:1px solid #1E3558">FAQ</a>
+      <a class="nl" href="/" style="padding:14px 0;font-size:17px;border-bottom:1px solid #1E3558">Home</a><a class="nl" href="/#services" style="padding:14px 0;font-size:17px;border-bottom:1px solid #1E3558">Services</a><a class="nl" href="/parker-tool" style="padding:14px 0;font-size:17px;border-bottom:1px solid #1E3558">Parker Tool</a><a class="nl" href="/ai-setup" style="padding:14px 0;font-size:17px;border-bottom:1px solid #1E3558">AI</a><a class="nl" href="/work" style="padding:14px 0;font-size:17px;border-bottom:1px solid #1E3558">Work</a><a class="nl" href="/#about" style="padding:14px 0;font-size:17px;border-bottom:1px solid #1E3558">About</a><a class="nl" href="/#faq" style="padding:14px 0;font-size:17px;border-bottom:1px solid #1E3558">FAQ</a>
       <button type="button" class="btn btn-p" style="margin-top:16px" onclick="try{window.leadConnector.chatWidget.openWidget()}catch(e){var b=document.querySelector('chat-widget, #lc_text-widget, .lc_text-widget');if(b&&b.click)b.click();}">Get a free audit</button>
       <a href="tel:+15595120724" class="btn btn-o" style="margin-top:10px">Call (559) 512-0724</a>
     </nav>
@@ -159,7 +170,7 @@ details p{margin:10px 0 0;color:#475569}
       </div>
       <nav aria-label="Services" style="flex:0 1 230px">
         <p style="margin:0 0 12px;font-size:12px;font-weight:700;letter-spacing:1.4px;color:#22B5EC">SERVICES</p>
-        <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:15px"><li><a class="fl" href="/digital-foundation">Digital Foundation</a></li><li><a class="fl" href="/lead-capture">Lead Capture &amp; Follow-Up</a></li><li><a class="fl" href="/paid-ads">Paid Ads + Funnel</a></li><li><a class="fl" href="/growth-operations">Growth Operations Partner</a></li><li><a class="fl" href="/ai-setup">AI Setup &amp; Training</a></li><li><a class="fl" href="/restaurant-growth">Restaurant Growth Snapshot</a></li><li><a class="fl" href="/parker-tool">Parker Tool</a></li><li><a class="fl" href="/#addons">Add-on services</a></li></ul>
+        <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:15px"><li><a class="fl" href="/digital-foundation">Digital Foundation</a></li><li><a class="fl" href="/lead-capture">Lead Capture &amp; Follow-Up</a></li><li><a class="fl" href="/paid-ads">Paid Ads + Funnel</a></li><li><a class="fl" href="/growth-operations">Growth Operations Partner</a></li><li><a class="fl" href="/ai-setup">AI Setup &amp; Training</a></li><li><a class="fl" href="/restaurant-growth">Restaurant Growth Snapshot</a></li><li><a class="fl" href="/parker-tool">Parker Tool</a></li><li><a class="fl" href="/#addons">Add-on services</a></li><li><a class="fl" href="/work">Our work</a></li></ul>
       </nav>
       <div style="flex:0 1 260px">
         <p style="margin:0 0 12px;font-size:12px;font-weight:700;letter-spacing:1.4px;color:#22B5EC">CONTACT</p>

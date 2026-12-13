@@ -1,6 +1,6 @@
 // Cloudflare Pages Function: receives the site's forms and creates/updates the contact in GoHighLevel.
 // Needs two environment variables set in Cloudflare (Settings -> Variables and Secrets):
-//   GHL_TOKEN        (secret)  Private Integration Token from the GHL sub-account
+//   GHL_TOKEN2       (secret)  "Website forms" Private Integration Token (contacts read/write only)
 //   GHL_LOCATION_ID  (text)    The sub-account's location ID
 const GHL = "https://services.leadconnectorhq.com";
 
@@ -25,6 +25,7 @@ function respond(request, ok, message, status = 200) {
 }
 
 export async function onRequestPost({ request, env }) {
+  const token = env.GHL_TOKEN2 || env.GHL_TOKEN;
   let form;
   try {
     form = await request.formData();
@@ -48,12 +49,12 @@ export async function onRequestPost({ request, env }) {
   if (!firstName || (!phone && !email)) {
     return respond(request, false, "Please add your first name and a phone number.", 422);
   }
-  if (!env.GHL_TOKEN || !env.GHL_LOCATION_ID) {
+  if (!token || !env.GHL_LOCATION_ID) {
     return respond(request, false, "The form isn't connected yet. Please call us instead.", 503);
   }
 
   const headers = {
-    Authorization: `Bearer ${env.GHL_TOKEN}`,
+    Authorization: `Bearer ${token}`,
     Version: "2021-07-28",
     "Content-Type": "application/json",
     Accept: "application/json",

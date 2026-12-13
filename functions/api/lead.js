@@ -4,22 +4,50 @@
 //   GHL_LOCATION_ID  (text)    The sub-account's location ID
 const GHL = "https://services.leadconnectorhq.com";
 
+// Every lead gets a business tag ("parker solutions" or "cvphc") so one GHL account can
+// keep both businesses apart with Smart Lists.
 const FORMS = {
-  audit: { tags: ["website lead", "free audit request"], label: "Free lead-leak audit request" },
-  "parker-tool": { tags: ["website lead", "parker tool interest"], label: "Parker Tool interest" },
+  audit: { tags: ["parker solutions", "website lead", "free audit request"], label: "Free lead-leak audit request" },
+  "parker-tool": { tags: ["parker solutions", "website lead", "parker tool interest"], label: "Parker Tool interest" },
+  cvphc: { tags: ["cvphc", "cvphc website lead", "cvphc assessment request"], label: "CVPHC - Assessment request", site: "Central Valley Plant Health Care" },
 };
+
+const PROPERTY_TYPES = {
+  "home-ranchette": "Home / Ranchette",
+  "orchard-grower": "Orchard / Grower",
+  "commercial-hoa": "Commercial / HOA",
+  "campus-public": "Campus / Public Landscape",
+};
+
+// Other sites allowed to post leads here.
+const ALLOWED_ORIGINS = ["https://cv-plant-health-care.pages.dev", "https://tabariparker.com", "https://www.tabariparker.com"];
+
+function corsHeaders(request) {
+  const origin = request.headers.get("origin") || "";
+  return ALLOWED_ORIGINS.includes(origin) ? { "Access-Control-Allow-Origin": origin, Vary: "Origin" } : {};
+}
+
+export async function onRequestOptions({ request }) {
+  return new Response(null, {
+    status: 204,
+    headers: { ...corsHeaders(request), "Access-Control-Allow-Methods": "POST", "Access-Control-Allow-Headers": "Accept", "Access-Control-Max-Age": "86400" },
+  });
+}
 
 function clean(v, max = 200) {
   return typeof v === "string" ? v.trim().slice(0, max) : "";
 }
 
-function respond(request, ok, message, status = 200) {
+function respond(request, ok, message, status = 200, type = "audit") {
   const wantsJson = (request.headers.get("accept") || "").includes("application/json");
   if (wantsJson) {
     return new Response(JSON.stringify({ ok, message }), {
       status,
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", ...corsHeaders(request) },
     });
+  }
+  if (type === "cvphc") {
+    return Response.redirect(`https://cv-plant-health-care.pages.dev/?sent=${ok ? 1 : 0}#request-assessment`, 303);
   }
   return Response.redirect(new URL(ok ? "/thanks.html" : "/#audit", request.url).toString(), 303);
 }
@@ -45,12 +73,15 @@ export async function onRequestPost({ request, env }) {
   const website = clean(form.get("website"), 200);
   const platform = clean(form.get("booking_platform"), 40);
   const smsConsent = form.get("sms_consent") ? true : false;
+  const propertyType = PROPERTY_TYPES[clean(form.get("property_type"))] || "";
+  const city = clean(form.get("city"), 80);
+  const message = clean(form.get("message"), 1500);
 
   if (!firstName || (!phone && !email)) {
-    return respond(request, false, "Please add your first name and a phone number.", 422);
+    return respond(request, false, "Please add your first name and a phone number or email.", 422, type);
   }
   if (!token || !env.GHL_LOCATION_ID) {
-    return respond(request, false, "The form isn't connected yet. Please call us instead.", 503);
+    return respond(request, false, "The form isn't connected yet. Please try again later.", 503, type);
   }
 
   const headers = {
@@ -62,6 +93,7 @@ export async function onRequestPost({ request, env }) {
 
   const tags = [...FORMS[type].tags];
   if (smsConsent) tags.push("sms opt-in");
+  if (type === "cvphc" && propertyType) tags.push(`cvphc - ${propertyType.split(" /")[0].toLowerCase()}`);
 
   const body = {
     locationId: env.GHL_LOCATION_ID,
@@ -74,11 +106,12 @@ export async function onRequestPost({ request, env }) {
   if (email) body.email = email;
   if (business) body.companyName = business;
   if (website) body.website = website;
+  if (city) body.city = city;
 
   const res = await fetch(`${GHL}/contacts/upsert`, { method: "POST", headers, body: JSON.stringify(body) });
   if (!res.ok) {
     console.log("GHL upsert failed", res.status, await res.text());
-    return respond(request, false, "Something went wrong. Please call us instead.", 502);
+    return respond(request, false, "Something went wrong. Please try again.", 502, type);
   }
   const data = await res.json();
   const contactId = data?.contact?.id;
@@ -86,10 +119,14 @@ export async function onRequestPost({ request, env }) {
   if (contactId) {
     const lines = [
       `Website form: ${FORMS[type].label}`,
+      FORMS[type].site && `Business line: ${FORMS[type].site}`,
+      propertyType && `Property type: ${propertyType}`,
+      city && `City: ${city}`,
+      message && `Message: ${message}`,
       business && `Business: ${business}`,
       website && `Current website: ${website}`,
       platform && `Booking platform: ${platform}`,
-      `SMS consent: ${smsConsent ? "Yes (checked box on website)" : "No"}`,
+      `SMS consent: ${smsConsent ? "Yes (checked box on website)" : "No - do not send marketing texts"}`,
       `Page: ${request.headers.get("referer") || "unknown"}`,
       `Submitted: ${new Date().toISOString()}`,
     ].filter(Boolean);
@@ -100,5 +137,5 @@ export async function onRequestPost({ request, env }) {
     }).catch(() => {});
   }
 
-  return respond(request, true, "Thanks! We'll reach out shortly.");
+  return respond(request, true, "Thanks! We'll reach out shortly.", 200, type);
 }

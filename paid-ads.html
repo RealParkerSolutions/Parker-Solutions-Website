@@ -73,7 +73,8 @@ details p{margin:10px 0 0;color:#475569}
 .tag{display:inline-block;margin:0 6px 6px 0;padding:4px 10px;border-radius:999px;background:#E0F2FE;color:#075985;font-size:12px;font-weight:600}
 .hero-vid{display:flex;flex-direction:column;align-items:center}
 .vwrap{width:min(100%,340px);aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 24px 48px rgba(0,0,0,.4)}
-.vwrap iframe{width:100%;height:100%;border:0;display:block}
+.vwrap{position:relative}.vwrap iframe{width:100%;height:100%;border:0;display:block}
+.vshield{position:absolute;top:0;right:0;width:72px;height:64px;background:transparent;z-index:2}
 .hero-vid figcaption{margin-top:10px;font-size:13px;color:#9FB0C8;text-align:center}
 .adcap b{display:block;color:#0F172A;font-size:15px;margin-bottom:4px}
 .crumbs{font-size:14px;color:#9FB0C8}.crumbs a{color:#C9D3E2;text-decoration:none}.crumbs a:hover{color:#22B5EC}
@@ -124,7 +125,7 @@ details p{margin:10px 0 0;color:#475569}
       <a href="tel:+15595120724" class="btn btn-o">Call (559) 512-0724</a>
     </div>
     </div>
-    <figure class="hero-fig hero-vid"><div class="vwrap"><iframe src="https://drive.google.com/file/d/1pwAYfNrT0CuKs6r8tWoi_J7toQEcVKJE/preview" title="15-second homeowner ad from the BluTek Water campaign" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div><figcaption>15-second homeowner ad from the BluTek Water campaign</figcaption></figure>
+    <figure class="hero-fig hero-vid"><div class="vwrap"><iframe src="https://drive.google.com/file/d/1pwAYfNrT0CuKs6r8tWoi_J7toQEcVKJE/preview" title="15-second homeowner ad from the BluTek Water campaign" allow="autoplay" sandbox="allow-scripts allow-same-origin allow-presentation" referrerpolicy="no-referrer" loading="lazy"></iframe><span class="vshield" aria-hidden="true"></span></div><figcaption>15-second homeowner ad from the BluTek Water campaign</figcaption></figure>
     </div>
   </section>
 </div>

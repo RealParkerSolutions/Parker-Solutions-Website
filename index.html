@@ -25,6 +25,15 @@ input:focus,a:focus-visible{outline:3px solid #22B5EC;outline-offset:2px}
 details summary{cursor:pointer;list-style:none}details summary::-webkit-details-marker{display:none}details[open] .chev{transform:rotate(45deg)}
 @media (max-width:860px){.navlinks{display:none!important}.menu-btn{display:inline-flex!important}}
 @media (max-width:720px){.pad{padding-left:20px!important;padding-right:20px!important}.h1{font-size:34px!important}.hdr-cta{display:none!important}}
+.after-install summary{list-style:none;display:inline-flex;align-items:center;gap:12px;cursor:pointer;background:#22B5EC;color:#0A1A33;font-family:Poppins,sans-serif;font-weight:600;font-size:16px;padding:14px 24px;border-radius:10px}
+.after-install summary::-webkit-details-marker{display:none}
+.after-install summary:hover{background:#4CC4F0}
+.after-install .ai-chev{font-size:20px;line-height:1;transition:transform .2s}
+.after-install[open] .ai-chev{transform:rotate(45deg)}
+.after-install .ai-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:20px}
+.after-install .ai-body div{background:#12274A;border:1px solid #1E3A66;border-radius:14px;padding:20px}
+.after-install .ai-body b{display:block;color:#fff;font-family:Poppins,sans-serif;font-size:16px;margin-bottom:6px}
+.after-install .ai-body span{color:#C9D3E2;font-size:15px;line-height:1.55}
 </style>
 </head>
 <body>
@@ -188,6 +197,15 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
         <li style="display:flex;gap:12px"><span aria-hidden="true" style="color:#22B5EC;font-weight:700">✓</span>One dashboard shows where every opportunity stands</li>
       </ul>
     </div>
+    <details class="after-install" style="margin-top:24px">
+      <summary>What happens after the install? <span class="ai-chev" aria-hidden="true">+</span></summary>
+      <div class="ai-body">
+        <div><b>1 · Walkthrough and handoff</b><span>We walk you and your team through the whole system on your real leads, so everyone knows what happens when a new lead comes in.</span></div>
+        <div><b>2 · Written how-tos</b><span>Short, plain-language guides for the everyday tasks: answering leads, moving deals and checking the dashboard.</span></div>
+        <div><b>3 · You own it</b><span>Your CRM, website, domain, ad accounts and customer data stay in your name. Nothing is locked to us.</span></div>
+        <div><b>4 · Support if you want it</b><span>Monthly support and optimization are available after launch, but never required. Many owners run it on their own.</span></div>
+      </div>
+    </details>
   </div>
 </section>
 

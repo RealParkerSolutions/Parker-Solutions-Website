@@ -14,7 +14,7 @@ export const BRAND = {
   logo: "https://tabariparker.com/assets/logo-mark.png",
   site: "https://tabariparker.com",
   address: "2721 Cesar Chavez Blvd, Ste 110, Fresno, CA 93721",
-  phone: "(559) 512-0724",
+  phone: "(559) 354-1094",
   voice: [
     "Plain, warm and direct. Short sentences. Sounds like a local Fresno business owner, not a marketing agency.",
     "Specific over hype: name the problem, the fix and the next step. No buzzwords, no exclamation-mark stacking, no emoji.",

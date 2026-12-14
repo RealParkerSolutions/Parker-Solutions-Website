@@ -56,9 +56,10 @@ button:disabled{opacity:.5;cursor:default}
       <h2>2 · Check</h2>
       <label for="subject">Subject</label><input id="subject">
       <label for="pre">Preview text</label><input id="pre">
+      <label for="body">Body (edit the text, or paste your own email here)</label><textarea id="body" rows="10" placeholder="Type or paste the email. Blank lines start new paragraphs."></textarea>
       <label for="ctal">Button text</label><input id="ctal">
       <label for="ctau">Button link</label><input id="ctau" placeholder="https://tabariparker.com/#audit">
-      <div class="row"><button class="sec" id="refresh" disabled>Update preview</button></div>
+      <div class="row"><button class="sec" id="refresh">Update preview</button></div>
     </div>
 
     <div class="card">
@@ -92,10 +93,12 @@ button:disabled{opacity:.5;cursor:default}
     const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json','x-admin-key':$('key').value},body:JSON.stringify(body)});
     const d=await r.json().catch(()=>({error:'Unexpected reply ('+r.status+')'})); if(!r.ok) throw new Error(d.error||('Error '+r.status)); return d;
   }
-  function fill(d){ email=d; $('subject').value=d.subject||''; $('pre').value=d.preheader||''; $('ctal').value=(d.cta&&d.cta.label)||''; $('ctau').value=(d.cta&&d.cta.url)||'';
+  const toText=h=>h.replace(/<\/p>\s*<p>/g,'\n\n').replace(/<\/?p>/g,'').replace(/&amp;/g,'&').trim();
+  const toHtml=t=>/<(p|ul|ol|h2|h3)[ >]/i.test(t)? t : t.trim().split(/\n\s*\n/).map(x=>'<p>'+x.replace(/&(?!amp;|lt;|gt;)/g,'&amp;').replace(/\n/g,'<br>')+'</p>').join('\n');
+  function fill(d){ email=d; $('subject').value=d.subject||''; $('body').value=toText(d.bodyHtml||''); $('pre').value=d.preheader||''; $('ctal').value=(d.cta&&d.cta.label)||''; $('ctau').value=(d.cta&&d.cta.url)||'';
     $('preview').srcdoc=(d.html||'').replace(/%recipient\.first_name%/g,'Tabari').replace(/%unsubscribe_url%/g,'#');
     ['revisebtn','refresh','testbtn','countbtn','sendbtn'].forEach(b=>$(b).disabled=false); }
-  function current(){ return Object.assign({},email,{subject:$('subject').value,preheader:$('pre').value,cta:$('ctau').value?{label:$('ctal').value||'Learn more',url:$('ctau').value}:null}); }
+  function current(){ return Object.assign({},email,{bodyHtml:toHtml($('body').value),subject:$('subject').value,preheader:$('pre').value,cta:$('ctau').value?{label:$('ctal').value||'Learn more',url:$('ctau').value}:null}); }
   async function draft(prev){
     const p=prev? $('revise').value : $('prompt').value; if(!p.trim()) return say($('m1'),prev?'Type the changes first.':'Describe the email first.','err');
     say($('m1'),'Writing…'); $('draft').disabled=true;

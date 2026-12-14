@@ -8,7 +8,8 @@ export const BRAND = {
   ink: "#0F172A",
   body: "#334155",
   muted: "#64748B",
-  bg: "#F4F7FB",
+  bg: "#1B3A66",       // outer email background (lighter than the navy header)
+  footText: "#B9C7DB", // footer text on the dark background
   font: "Poppins, 'Segoe UI', Helvetica, Arial, sans-serif",
   logo: "https://tabariparker.com/assets/logo-mark.png",
   site: "https://tabariparker.com",
@@ -47,7 +48,7 @@ export function renderEmail({ subject, preheader = "", bodyHtml, cta }) {
        </td></tr></table>`
     : "";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
-<body style="margin:0;padding:0;background:${BRAND.bg}">
+<body style="margin:0;padding:0;background:${BRAND.bg}" bgcolor="${BRAND.bg}">
 <span style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}</span>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND.bg}"><tr><td align="center" style="padding:24px 12px">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;font-family:${BRAND.font}">
@@ -63,10 +64,10 @@ export function renderEmail({ subject, preheader = "", bodyHtml, cta }) {
     <tr><td style="background:#fff;padding:0 28px 28px;border-left:1px solid #E2E8F0;border-right:1px solid #E2E8F0;border-radius:0 0 14px 14px;border-bottom:1px solid #E2E8F0">
       <p style="margin:0;font-size:15px;line-height:1.6;color:${BRAND.body}">Tabari Parker<br><span style="color:${BRAND.muted}">${BRAND.name} · ${BRAND.phone}</span></p>
     </td></tr>
-    <tr><td style="padding:20px 28px;font-size:12px;line-height:1.6;color:${BRAND.muted};text-align:center">
+    <tr><td style="padding:20px 28px;font-size:12px;line-height:1.6;color:${BRAND.footText};text-align:center">
       ${BRAND.legalName}<br>${BRAND.address}<br>
-      <a href="${BRAND.site}" style="color:${BRAND.muted}">tabariparker.com</a> ·
-      <a href="%unsubscribe_url%" style="color:${BRAND.muted}">Unsubscribe</a>
+      <a href="${BRAND.site}" style="color:${BRAND.footText}">tabariparker.com</a> ·
+      <a href="%unsubscribe_url%" style="color:${BRAND.footText}">Unsubscribe</a>
     </td></tr>
   </table>
 </td></tr></table></body></html>`;

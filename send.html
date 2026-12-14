@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Email studio — Parker Solutions</title>
+<link rel="icon" type="image/png" href="/assets/logo-mark.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Poppins,system-ui,sans-serif;color:#0F172A;background:#F4F7FB;font-size:15px;line-height:1.55}
+header{background:#0A1A33;color:#fff;padding:14px 24px;display:flex;align-items:center;gap:12px}
+header img{width:24px;height:30px}header b{font-size:18px}header span{color:#9FB0C8;font-size:14px;margin-left:auto}
+main{display:grid;grid-template-columns:minmax(320px,440px) 1fr;gap:20px;padding:20px;max-width:1400px;margin:0 auto}
+.card{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:18px;margin-bottom:16px}
+h2{font-size:15px;margin:0 0 10px;letter-spacing:.4px;text-transform:uppercase;color:#0B6FAE}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+input,textarea,select{width:100%;font:inherit;padding:10px 12px;border:1px solid #CBD5E1;border-radius:8px;background:#fff}
+textarea{resize:vertical;min-height:110px}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:11px 16px;cursor:pointer;background:#22B5EC;color:#0A1A33}
+button.sec{background:#fff;border:1.5px solid #94A3B8;color:#0F172A}
+button.danger{background:#0A1A33;color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.msg{margin-top:10px;font-size:14px;min-height:1.2em}.msg.err{color:#B42318}.msg.ok{color:#166534}
+.hint{font-size:12.5px;color:#64748B;margin:6px 0 0}
+#preview{width:100%;height:calc(100vh - 150px);min-height:600px;border:1px solid #E2E8F0;border-radius:14px;background:#fff}
+.empty{display:flex;align-items:center;justify-content:center;color:#64748B;text-align:center;padding:40px}
+@media (max-width:900px){main{grid-template-columns:1fr}#preview{height:700px}}
+</style>
+</head>
+<body>
+<header><img src="/assets/logo-mark.png" alt=""><b>Email studio</b><span>Parker Solutions · private</span></header>
+<main>
+  <div>
+    <div class="card" id="keycard">
+      <h2>Sign in</h2>
+      <label for="key">Admin key</label>
+      <input id="key" type="password" autocomplete="off" placeholder="Paste your admin key">
+      <p class="hint">Saved in this browser only.</p>
+    </div>
+
+    <div class="card">
+      <h2>1 · Write</h2>
+      <label for="prompt">What should the email say?</label>
+      <textarea id="prompt" placeholder="e.g. Invite workshop attendees to book a free 15-minute audit before the holidays. Friendly, short, mention missed calls costing them jobs."></textarea>
+      <div class="row"><button id="draft">Write email</button></div>
+      <label for="revise" style="margin-top:16px">Changes (optional)</label>
+      <input id="revise" placeholder="e.g. Shorter, and add a line about AI setup">
+      <div class="row"><button class="sec" id="revisebtn" disabled>Revise</button></div>
+      <div class="msg" id="m1"></div>
+    </div>
+
+    <div class="card">
+      <h2>2 · Check</h2>
+      <label for="subject">Subject</label><input id="subject">
+      <label for="pre">Preview text</label><input id="pre">
+      <label for="ctal">Button text</label><input id="ctal">
+      <label for="ctau">Button link</label><input id="ctau" placeholder="https://tabariparker.com/#audit">
+      <div class="row"><button class="sec" id="refresh" disabled>Update preview</button></div>
+    </div>
+
+    <div class="card">
+      <h2>3 · Send</h2>
+      <label for="mode">Send to</label>
+      <select id="mode"><option value="tag">Everyone with a GHL tag</option><option value="emails">A list of emails</option></select>
+      <div id="tagbox"><label for="tag">GHL tag</label><input id="tag" placeholder="e.g. parker solutions"></div>
+      <div id="emailbox" hidden><label for="emails">Emails (comma or new line)</label><textarea id="emails" style="min-height:80px"></textarea></div>
+      <p class="hint">Only email people who opted in or are clients. Unsubscribed and do-not-disturb contacts are skipped automatically.</p>
+      <label for="test">Send a test to</label><input id="test" type="email" placeholder="you@example.com">
+      <div class="row">
+        <button class="sec" id="testbtn" disabled>Send test</button>
+        <button class="sec" id="countbtn" disabled>Count recipients</button>
+        <button class="danger" id="sendbtn" disabled>Send to everyone</button>
+      </div>
+      <div class="msg" id="m3"></div>
+    </div>
+  </div>
+  <div><iframe id="preview" title="Email preview" sandbox=""></iframe></div>
+</main>
+<script>
+(function(){
+  const $=id=>document.getElementById(id); let email=null;
+  try{ $('key').value=localStorage.getItem('ps_admin_key')||''; $('test').value=localStorage.getItem('ps_test_to')||''; }catch(e){}
+  $('key').addEventListener('change',()=>{try{localStorage.setItem('ps_admin_key',$('key').value)}catch(e){}});
+  $('test').addEventListener('change',()=>{try{localStorage.setItem('ps_test_to',$('test').value)}catch(e){}});
+  $('preview').srcdoc='<div style="font-family:Poppins,sans-serif;color:#64748B;display:flex;height:90vh;align-items:center;justify-content:center;text-align:center">Your email preview shows up here.</div>';
+  $('mode').addEventListener('change',()=>{const t=$('mode').value==='tag'; $('tagbox').hidden=!t; $('emailbox').hidden=t;});
+  const say=(el,t,k)=>{el.textContent=t; el.className='msg'+(k?' '+k:'');};
+  async function api(path,body){
+    const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json','x-admin-key':$('key').value},body:JSON.stringify(body)});
+    const d=await r.json().catch(()=>({error:'Unexpected reply ('+r.status+')'})); if(!r.ok) throw new Error(d.error||('Error '+r.status)); return d;
+  }
+  function fill(d){ email=d; $('subject').value=d.subject||''; $('pre').value=d.preheader||''; $('ctal').value=(d.cta&&d.cta.label)||''; $('ctau').value=(d.cta&&d.cta.url)||'';
+    $('preview').srcdoc=(d.html||'').replace(/%recipient\.first_name%/g,'Tabari').replace(/%unsubscribe_url%/g,'#');
+    ['revisebtn','refresh','testbtn','countbtn','sendbtn'].forEach(b=>$(b).disabled=false); }
+  function current(){ return Object.assign({},email,{subject:$('subject').value,preheader:$('pre').value,cta:$('ctau').value?{label:$('ctal').value||'Learn more',url:$('ctau').value}:null}); }
+  async function draft(prev){
+    const p=prev? $('revise').value : $('prompt').value; if(!p.trim()) return say($('m1'),prev?'Type the changes first.':'Describe the email first.','err');
+    say($('m1'),'Writing…'); $('draft').disabled=true;
+    try{ fill(await api('/api/email/draft',{prompt:p,previous:prev?current():null})); say($('m1'),'Draft ready. Check the preview.','ok'); if(prev) $('revise').value=''; }
+    catch(e){ say($('m1'),e.message,'err'); } finally{ $('draft').disabled=false; }
+  }
+  $('draft').onclick=()=>draft(false); $('revisebtn').onclick=()=>draft(true);
+  $('refresh').onclick=async()=>{ try{ fill(await api('/api/email/draft',{render:current()})); }catch(e){say($('m1'),e.message,'err')} };
+  const target=()=>$('mode').value==='tag'?{tag:$('tag').value}:{emails:$('emails').value};
+  $('testbtn').onclick=async()=>{ if(!$('test').value) return say($('m3'),'Add your email for the test.','err'); say($('m3'),'Sending test…');
+    try{ await api('/api/email/send',Object.assign(current(),{test:$('test').value})); say($('m3'),'Test sent to '+$('test').value+'.','ok'); }catch(e){say($('m3'),e.message,'err')} };
+  $('countbtn').onclick=async()=>{ say($('m3'),'Counting…'); try{ const d=await api('/api/email/send',Object.assign(current(),{to:target(),countOnly:true})); say($('m3'),d.count+' people will get this email.','ok'); }catch(e){say($('m3'),e.message,'err')} };
+  $('sendbtn').onclick=async()=>{ try{ const c=await api('/api/email/send',Object.assign(current(),{to:target(),countOnly:true}));
+      if(!confirm('Send "'+$('subject').value+'" to '+c.count+' people now? This cannot be undone.')) return;
+      say($('m3'),'Sending…'); const d=await api('/api/email/send',Object.assign(current(),{to:target()})); say($('m3'),'Sent to '+d.sent+' people.','ok'); }catch(e){say($('m3'),e.message,'err')} };
+})();
+</script>
+</body>
+</html>

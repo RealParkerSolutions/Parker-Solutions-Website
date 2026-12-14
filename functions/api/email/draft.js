@@ -6,8 +6,9 @@ const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, header
 
 export function authorized(request, env) {
   if (request.headers.get("cf-access-authenticated-user-email")) return true; // Cloudflare Access
-  const key = request.headers.get("x-admin-key") || "";
-  return env.ADMIN_KEY && key && key === env.ADMIN_KEY;
+  const key = (request.headers.get("x-admin-key") || "").trim();
+  const want = (env.ADMIN_KEY || "").trim();
+  return Boolean(want && key && key === want);
 }
 
 export async function onRequestPost({ request, env }) {

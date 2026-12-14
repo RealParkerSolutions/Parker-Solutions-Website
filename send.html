@@ -37,7 +37,9 @@ button:disabled{opacity:.5;cursor:default}
     <div class="card" id="keycard">
       <h2>Sign in</h2>
       <label for="key">Admin key</label>
-      <input id="key" type="password" autocomplete="off" placeholder="Paste your admin key">
+      <input id="key" type="password" autocomplete="off" placeholder="Your admin password (the ADMIN_KEY you made, not the Mailgun key)">
+      <div class="row"><button id="signin">Sign in</button></div>
+      <div class="msg" id="m0"></div>
       <p class="hint">Saved in this browser only.</p>
     </div>
 
@@ -95,6 +97,9 @@ button:disabled{opacity:.5;cursor:default}
   }
   const toText=h=>h.replace(/<\/p>\s*<p>/g,'\n\n').replace(/<\/?p>/g,'').replace(/&amp;/g,'&').trim();
   const toHtml=t=>/<(p|ul|ol|h2|h3)[ >]/i.test(t)? t : t.trim().split(/\n\s*\n/).map(x=>'<p>'+x.replace(/&(?!amp;|lt;|gt;)/g,'&amp;').replace(/\n/g,'<br>')+'</p>').join('\n');
+  $('signin').onclick=async()=>{ say($('m0'),'Checking…'); try{ const d=await api('/api/email/check',{}); try{localStorage.setItem('ps_admin_key',$('key').value)}catch(e){}
+      const miss=[!d.mailgun&&'Mailgun key',!d.writer&&'Anthropic key (only needed for "Write email")'].filter(Boolean);
+      say($('m0'),'Signed in.'+(miss.length?' Not set up yet: '+miss.join(', ')+'.':' Everything is connected.'),'ok'); }catch(e){ say($('m0'),e.message,'err'); } };
   function fill(d){ email=d; $('subject').value=d.subject||''; $('body').value=toText(d.bodyHtml||''); $('pre').value=d.preheader||''; $('ctal').value=(d.cta&&d.cta.label)||''; $('ctau').value=(d.cta&&d.cta.url)||'';
     $('preview').srcdoc=(d.html||'').replace(/%recipient\.first_name%/g,'Tabari').replace(/%unsubscribe_url%/g,'#');
     ['revisebtn','refresh','testbtn','countbtn','sendbtn'].forEach(b=>$(b).disabled=false); }

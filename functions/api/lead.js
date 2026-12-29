@@ -20,7 +20,15 @@ const PROPERTY_TYPES = {
 };
 
 // Other sites allowed to post leads here.
-const ALLOWED_ORIGINS = ["https://cv-plant-health-care.pages.dev", "https://tabariparker.com", "https://www.tabariparker.com"];
+const ALLOWED_ORIGINS = [
+  "https://cvplanthealthcare.com",
+  "https://www.cvplanthealthcare.com",
+  "http://cvplanthealthcare.com",
+  "http://www.cvplanthealthcare.com",
+  "https://cv-plant-health-care.pages.dev",
+  "https://tabariparker.com",
+  "https://www.tabariparker.com",
+];
 
 function corsHeaders(request) {
   const origin = request.headers.get("origin") || "";
@@ -47,7 +55,7 @@ function respond(request, ok, message, status = 200, type = "audit") {
     });
   }
   if (type === "cvphc") {
-    return Response.redirect(`https://cv-plant-health-care.pages.dev/?sent=${ok ? 1 : 0}#request-assessment`, 303);
+    return Response.redirect(`https://cvplanthealthcare.com/?sent=${ok ? 1 : 0}#request-assessment`, 303);
   }
   return Response.redirect(new URL(ok ? "/thanks.html" : "/#audit", request.url).toString(), 303);
 }
@@ -76,6 +84,14 @@ export async function onRequestPost({ request, env }) {
   const propertyType = PROPERTY_TYPES[clean(form.get("property_type"))] || "";
   const city = clean(form.get("city"), 80);
   const message = clean(form.get("message"), 1500);
+  // Where the visitor came from (sent by the CVPHC site's form)
+  const attribution = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"]
+    .map((k) => [k, clean(form.get(k), 120)])
+    .filter(([, v]) => v)
+    .map(([k, v]) => `${k.replace("utm_", "")}=${v}`)
+    .join(", ");
+  const landingPage = clean(form.get("landing_page"), 300);
+  const referrer = clean(form.get("referrer"), 300);
 
   if (!firstName || (!phone && !email)) {
     return respond(request, false, "Please add your first name and a phone number or email.", 422, type);
@@ -128,6 +144,9 @@ export async function onRequestPost({ request, env }) {
       platform && `Booking platform: ${platform}`,
       `SMS consent: ${smsConsent ? "Yes (checked box on website)" : "No - do not send marketing texts"}`,
       `Page: ${request.headers.get("referer") || "unknown"}`,
+      attribution && `Campaign: ${attribution}`,
+      landingPage && `Landing page: ${landingPage}`,
+      referrer && `Referred by: ${referrer}`,
       `Submitted: ${new Date().toISOString()}`,
     ].filter(Boolean);
     await fetch(`${GHL}/contacts/${contactId}/notes`, {

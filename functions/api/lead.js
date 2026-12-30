@@ -9,8 +9,11 @@ const GHL = "https://services.leadconnectorhq.com";
 const FORMS = {
   audit: { tags: ["parker solutions", "website lead", "free audit request"], label: "Free lead-leak audit request" },
   "parker-tool": { tags: ["parker solutions", "website lead", "parker tool interest"], label: "Parker Tool interest" },
-  cvphc: { tags: ["cvphc", "cvphc website lead", "cvphc assessment request"], label: "CVPHC - Assessment request", site: "Central Valley Plant Health Care" },
+  cvphc: { tags: ["cvphc", "cvphc website lead", "cvphc assessment request"], label: "CVPHC - Assessment request", site: "Central Valley Plant Health Care", alertTag: "cvphc website lead" },
 };
+// alertTag: the tag a GHL "tag added" workflow listens for (the CVPHC lead email alert).
+// It is taken off and put back on every submission, after the note is written, so the alert
+// fires for returning contacts too and the note is already there when the email goes out.
 
 const PROPERTY_TYPES = {
   "home-ranchette": "Home / Ranchette",
@@ -107,7 +110,8 @@ export async function onRequestPost({ request, env }) {
     Accept: "application/json",
   };
 
-  const tags = [...FORMS[type].tags];
+  const alertTag = FORMS[type].alertTag;
+  const tags = FORMS[type].tags.filter((t) => t !== alertTag);
   if (smsConsent) tags.push("sms opt-in");
   if (type === "cvphc" && propertyType) tags.push(`cvphc - ${propertyType.split(" /")[0].toLowerCase()}`);
 
@@ -154,6 +158,13 @@ export async function onRequestPost({ request, env }) {
       headers,
       body: JSON.stringify({ body: lines.join("\n") }),
     }).catch(() => {});
+
+    if (alertTag) {
+      const tagBody = JSON.stringify({ tags: [alertTag] });
+      await fetch(`${GHL}/contacts/${contactId}/tags`, { method: "DELETE", headers, body: tagBody }).catch(() => {});
+      const added = await fetch(`${GHL}/contacts/${contactId}/tags`, { method: "POST", headers, body: tagBody }).catch(() => null);
+      if (!added || !added.ok) console.log("GHL alert tag failed", added && added.status);
+    }
   }
 
   return respond(request, true, "Thanks! We'll reach out shortly.", 200, type);

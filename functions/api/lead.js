@@ -7,11 +7,12 @@ const GHL = "https://services.leadconnectorhq.com";
 // Every lead gets a business tag ("parker solutions" or "cvphc") so one GHL account can
 // keep both businesses apart with Smart Lists.
 const FORMS = {
-  audit: { tags: ["parker solutions", "website lead", "free audit request"], label: "Free lead-leak audit request" },
-  "parker-tool": { tags: ["parker solutions", "website lead", "parker tool interest"], label: "Parker Tool interest" },
+  audit: { tags: ["parker solutions", "website lead", "free audit request"], label: "Free lead-leak audit request", alertTag: "website lead" },
+  "parker-tool": { tags: ["parker solutions", "website lead", "parker tool interest"], label: "Parker Tool interest", alertTag: "website lead" },
   cvphc: { tags: ["cvphc", "cvphc website lead", "cvphc assessment request"], label: "CVPHC - Assessment request", site: "Central Valley Plant Health Care", alertTag: "cvphc website lead" },
 };
-// alertTag: the tag a GHL "tag added" workflow listens for (the CVPHC lead email alert).
+// alertTag: the tag a GHL "tag added" workflow listens for ("CVPHC - New website lead alert" and
+// "Parker Solutions - New website lead alert", which emails hello@tabariparker.com).
 // It is taken off and put back on every submission, after the note is written, so the alert
 // fires for returning contacts too and the note is already there when the email goes out.
 
